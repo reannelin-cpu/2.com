@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可拖拉甘特圖</title>
+
+<style>
+body {
+    font-family: "Microsoft JhengHei", Arial, sans-serif;
+    margin: 20px;
+}
+
+.gantt {
+    display: grid;
+    grid-template-columns: 250px repeat(7, 1fr);
+    border: 1px solid #ccc;
+}
+
+.header, .task {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+.header {
+    background: #f4f4f4;
+    font-weight: bold;
+}
+
+.task {
+    text-align: left;
+}
+
+.timeline {
+    position: relative;
+    height: 40px;
+}
+
+.bar {
+    position: absolute;
+    height: 20px;
+    background: #4CAF50;
+    top: 10px;
+    border-radius: 4px;
+    cursor: grab;
+}
+
+.resize-handle {
+    position: absolute;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    background: #333;
+    cursor: ew-resize;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>可拖拉工作甘特圖</h2>
+
+<div class="gantt">
+    <div class="header">任務</div>
+    <div class="header">4/10</div>
+    <div class="header">4/11</div>
+    <div class="header">4/12</div>
+    <div class="header">4/13</div>
+    <div class="header">4/14</div>
+    <div class="header">4/15</div>
+    <div class="header">4/16</div>
+
+```
+<div class="task">完成工作交接</div>
+<div class="timeline" style="grid-column: span 7;">
+    <div class="bar" style="left: 0%; width: 42%;">
+        <div class="resize-handle"></div>
+    </div>
+</div>
+
+<div class="task">撰寫週報</div>
+<div class="timeline" style="grid-column: span 7;">
+    <div class="bar" style="left: 14%; width: 56%;">
+        <div class="resize-handle"></div>
+    </div>
+</div>
+
+<div class="task">Spike 結案更新</div>
+<div class="timeline" style="grid-column: span 7;">
+    <div class="bar" style="left: 28%; width: 42%;">
+        <div class="resize-handle"></div>
+    </div>
+</div>
+```
+
+</div>
+
+<script>
+let currentBar = null;
+let isResizing = false;
+
+document.querySelectorAll('.bar').forEach(bar => {
+    const handle = bar.querySelector('.resize-handle');
+
+    // 拖曳移動
+    bar.addEventListener('mousedown', (e) => {
+        if (e.target === handle) return;
+        currentBar = bar;
+        isResizing = false;
+    });
+
+    // Resize
+    handle.addEventListener('mousedown', (e) => {
+        currentBar = bar;
+        isResizing = true;
+        e.stopPropagation();
+    });
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!currentBar) return;
+
+    const parent = currentBar.parentElement;
+    const rect = parent.getBoundingClientRect();
+
+    let percent = ((e.clientX - rect.left) / rect.width) * 100;
+
+    if (isResizing) {
+        let left = parseFloat(currentBar.style.left);
+        let width = percent - left;
+        currentBar.style.width = Math.max(5, width) + "%";
+    } else {
+        currentBar.style.left = Math.max(0, Math.min(percent, 95)) + "%";
+    }
+});
+
+document.addEventListener('mouseup', () => {
+    currentBar = null;
+});
+</script>
+
+</body>
+</html>
